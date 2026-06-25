@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="이사체크">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1D9E75">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>셀프 이사 체크리스트</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --green: #1D9E75;
+  --green-bg: #E1F5EE;
+  --green-dark: #0F6E56;
+  --bg: #F2F2F0;
+  --card: #FFFFFF;
+  --text: #1C1C1A;
+  --sub: #555552;
+  --muted: #8A8A86;
+  --border: rgba(0,0,0,0.07);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --card: #242422;
+    --text: #F0F0EE;
+    --sub: #AAAAA6;
+    --muted: #666662;
+    --border: rgba(255,255,255,0.07);
+    --green-bg: #082E20;
+  }
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Helvetica Neue', 'Noto Sans KR', sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--card);
+  border-bottom: 0.5px solid var(--border);
+  padding: calc(var(--safe-top) + 14px) 16px 12px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.app-icon {
+  width: 36px; height: 36px;
+  background: var(--green);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.header-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  flex: 1;
+}
+
+.reset-btn {
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 11px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.reset-btn:active { opacity: 0.6; }
+
+/* progress */
+.prog-track {
+  background: var(--border);
+  border-radius: 99px;
+  height: 5px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.prog-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+.prog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.prog-text { font-size: 12px; color: var(--muted); }
+.prog-pct { font-size: 13px; font-weight: 600; color: var(--green); }
+
+/* ── STAT STRIP ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+.stat {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 9px 6px;
+  text-align: center;
+  border: 0.5px solid var(--border);
+}
+.stat-num { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+.stat-label { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+/* ── SCROLL AREA ── */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 12px calc(var(--safe-bot) + 20px);
+}
+
+/* ── SECTION ── */
+.section {
+  background: var(--card);
+  border-radius: 16px;
+  border: 0.5px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sec-header:active { background: var(--bg); }
+
+.sec-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.sec-info { flex: 1; min-width: 0; }
+.sec-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+.sec-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.sec-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--bg);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.sec-badge.done { background: var(--green-bg); color: var(--green-dark); }
+
+.chevron {
+  color: var(--muted);
+  flex-shrink: 0;
+  font-size: 11px;
+  transition: transform 0.25s;
+  margin-left: 2px;
+}
+.chevron.open { transform: rotate(180deg); }
+
+.sec-body {
+  border-top: 0.5px solid var(--border);
+  display: none;
+}
+.sec-body.open { display: block; }
+
+/* ── ITEM ── */
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  border-bottom: 0.5px solid var(--border);
+  transition: background 0.12s;
+}
+.item:last-child { border-bottom: none; }
+.item:active { background: var(--bg); }
+
+.cb-wrap {
+  width: 24px; height: 24px;
+  flex-shrink: 0;
+  margin-top: 0;
+  position: relative;
+}
+.cb-ring {
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s;
+  position: absolute;
+}
+.cb-ring.on {
+  background: var(--green);
+  border-color: var(--green);
+}
+.cb-check {
+  display: none;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 1px;
+}
+.cb-ring.on .cb-check { display: block; }
+
+.item-body { flex: 1; min-width: 0; }
+.item-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.45;
+  transition: color 0.15s;
+}
+.item-text.done {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--muted);
+}
+.item-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* ── INSTALL BANNER (iOS) ── */
+.install-banner {
+  margin: 8px 12px 0;
+  background: var(--green-bg);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 0.5px solid rgba(29,158,117,0.2);
+}
+.install-banner.hidden { display: none; }
+.install-icon { font-size: 22px; flex-shrink: 0; }
+.install-text { flex: 1; }
+.install-title { font-size: 13px; font-weight: 600; color: var(--green-dark); }
+.install-desc { font-size: 12px; color: var(--sub); margin-top: 2px; line-height: 1.45; }
+.install-close {
+  background: none; border: none; color: var(--muted);
+  font-size: 18px; cursor: pointer; padding: 0; line-height: 1;
+  flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div class="app-icon">📦</div>
+    <div class="header-title">셀프 이사 체크리스트</div>
+    <button class="reset-btn" onclick="resetAll()">초기화</button>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="prog-row">
+    <span class="prog-text" id="prog-text">0 / 0 완료</span>
+    <span class="prog-pct" id="prog-pct">0%</span>
+  </div>
+</div>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">전체</div></div>
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">완료</div></div>
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">남은 항목</div></div>
+  <div class="stat"><div class="stat-num">—</div><div class="stat-label">완료율</div></div>
+</div>
+
+<div class="scroll" id="scroll">
+  <div class="install-banner" id="install-banner">
+    <div class="install-icon">📱</div>
+    <div class="install-text">
+      <div class="install-title">홈화면에 추가하면 앱처럼 쓸 수 있어요</div>
+      <div class="install-desc">Safari → 공유 버튼(□↑) → "홈 화면에 추가"</div>
+    </div>
+    <button class="install-close" onclick="dismissBanner()">✕</button>
+  </div>
+  <div style="height:10px"></div>
+  <div id="sections"></div>
+</div>
+
+<script>
+var SECTIONS = [
+  { id:"before", icon:"📅", bg:"#EEF", title:"이사 전 준비", sub:"D-7 이상", items:[
+    {t:"이삿날 확정 및 새집 입주 날짜 조율", n:"앞동이라도 엘리베이터 사용 시간 관리실에 미리 확인"},
+    {t:"이삿짐 목록 작성 (버릴 것 / 가져갈 것 분류)"},
+    {t:"안 쓰는 물건 중고 판매 또는 처분"},
+    {t:"박스·테이프·뽁뽁이·신문지 등 포장재 구비", n:"마트, 당근마켓, 편의점 폐박스 활용"},
+    {t:"매직펜·라벨지 준비 (박스 내용물 표기용)"},
+    {t:"이동 카트(핸드트럭) 준비 또는 대여"},
+    {t:"전입신고 준비 서류 확인 (신분증, 계약서 등)"}
+  ]},
+  { id:"kitchen", icon:"🍳", bg:"#FEF0EA", title:"주방", sub:"7개 항목", items:[
+    {t:"냉장고 속 식재료 소진 또는 아이스박스 이동 준비"},
+    {t:"냉장고 냉동칸 성에 제거 (이사 전날 전원 OFF)", n:"이동 후 2시간 뒤에 전원 켜기"},
+    {t:"냄비·프라이팬·그릇류 신문지로 낱개 포장"},
+    {t:"칼·가위 등 날카로운 물건 따로 포장 (신문지 여러 겹)"},
+    {t:"양념·소스류 지퍼백에 담아 포장 (새지 않게)"},
+    {t:"전자레인지·밥솥 전선 정리 후 포장"},
+    {t:"싱크대·가스레인지 청소 후 인수인계"}
+  ]},
+  { id:"bathroom", icon:"🚿", bg:"#EAF2FE", title:"화장실", sub:"6개 항목", items:[
+    {t:"샴푸·바디워시 등 용기 입구 테이프로 막기 (누출 방지)"},
+    {t:"세면도구·면도기 지퍼백에 묶어 포장"},
+    {t:"세탁기 전원 OFF 후 내부 물 완전히 배수", n:"이동 후 수평 맞추기 — 세탁기 다리 조절 필요"},
+    {t:"세탁기 전용 이동 볼트 장착 (드럼세탁기의 경우)", n:"없으면 이동 중 드럼 파손 가능"},
+    {t:"청소용품 (세제·락스 등) 봉지에 넣어 새지 않게 포장"},
+    {t:"화장실 청소 후 인수인계"}
+  ]},
+  { id:"room", icon:"🛋️", bg:"#E6F8F2", title:"거실 겸 방", sub:"10개 항목", items:[
+    {t:"옷 종류별로 박스·의류박스·쇼핑백에 분류 포장"},
+    {t:"이불·베개 압축팩 또는 큰 비닐백에 압축"},
+    {t:"책·무거운 물건은 작은 박스에 나눠 담기 (허리 주의)"},
+    {t:"TV·모니터 원래 박스 or 이불로 감싸 포장", n:"화면은 충격에 약함 — 꼭 보호"},
+    {t:"컴퓨터·노트북 전선 종류별 라벨 붙여 정리"},
+    {t:"가구 분해 필요 여부 확인 (침대 프레임·선반 등)"},
+    {t:"가구 분해 공구 준비 (드라이버·육각렌치 등)"},
+    {t:"작은 소품·인테리어 소품 뽁뽁이로 낱개 포장"},
+    {t:"가구 하단에 담요·박스 깔고 이동 (바닥 흠집 방지)"},
+    {t:"에어컨 이전 설치 필요 여부 확인", n:"이전 설치는 전문업체 별도 예약 필요"}
+  ]},
+  { id:"day", icon:"🚛", bg:"#FEF4E2", title:"이삿날 당일", sub:"7개 항목", items:[
+    {t:"이동 경로 확인 (통로·계단·엘리베이터)"},
+    {t:"현관 입구 바닥에 박스·담요 깔아 바닥 보양"},
+    {t:"무거운 가전·가구 먼저, 박스류 나중에 이동"},
+    {t:"엘리베이터 문끼임 방지 도구 챙기기"},
+    {t:"새 집 입주 전 간단히 먼저 청소"},
+    {t:"가구 배치 순서 미리 정해두기 (큰 것 먼저 들이기)"},
+    {t:"박스마다 내용물 확인 후 해당 공간에 배치"}
+  ]},
+  { id:"after", icon:"✅", bg:"#E6F8F2", title:"이사 후 처리", sub:"7개 항목", items:[
+    {t:"전입신고 (이사 후 14일 이내)", n:"주민센터 방문 or 정부24 온라인 가능"},
+    {t:"확정일자 받기 (보증금 보호용)"},
+    {t:"공과금 명의 변경 (전기·가스·수도·인터넷)"},
+    {t:"우편물 주소 변경 (은행·카드사·쇼핑몰 등)"},
+    {t:"구 집 퇴실 청소 및 원상복구 확인"},
+    {t:"관리비 정산 및 보증금 반환 확인"},
+    {t:"새집 하자 사진 찍어 집주인과 공유 (하자 증거 확보)"}
+  ]}
+];
+
+var KEY = "moving_pwa_v1";
+var checked = {};
+
+function load() {
+  try {
+    var r = localStorage.getItem(KEY);
+    if (r) checked = JSON.parse(r);
+  } catch(e) { checked = {}; }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+function totalItems() {
+  var n = 0;
+  for (var i = 0; i < SECTIONS.length; i++) n += SECTIONS[i].items.length;
+  return n;
+}
+
+function totalChecked() {
+  var n = 0;
+  var keys = Object.keys(checked);
+  for (var i = 0; i < keys.length; i++) if (checked[keys[i]]) n++;
+  return n;
+}
+
+function sectionChecked(sec) {
+  var n = 0;
+  for (var i = 0; i < sec.items.length; i++) if (checked[sec.id + "_" + i]) n++;
+  return n;
+}
+
+function updateProgress() {
+  var total = totalItems();
+  var done = totalChecked();
+  var pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById("prog").style.width = pct + "%";
+  document.getElementById("prog-text").textContent = done + " / " + total + " 완료";
+  document.getElementById("prog-pct").textContent = pct + "%";
+  document.getElementById("stats").innerHTML =
+    '<div class="stat"><div class="stat-num">' + total + '</div><div class="stat-label">전체</div></div>' +
+    '<div class="stat"><div class="stat-num">' + done + '</div><div class="stat-label">완료</div></div>' +
+    '<div class="stat"><div class="stat-num">' + (total - done) + '</div><div class="stat-label">남은 항목</div></div>' +
+    '<div class="stat"><div class="stat-num">' + pct + '%</div><div class="stat-label">완료율</div></div>';
+  for (var s = 0; s < SECTIONS.length; s++) {
+    var sec = SECTIONS[s];
+    var badge = document.getElementById("badge_" + sec.id);
+    if (!badge) continue;
+    var sc = sectionChecked(sec);
+    badge.textContent = sc + "/" + sec.items.length;
+    badge.className = "sec-badge" + (sc === sec.items.length ? " done" : "");
+  }
+}
+
+function toggleSection(id) {
+  var body = document.getElementById("body_" + id);
+  var chev = document.getElementById("chev_" + id);
+  if (body.classList.contains("open")) {
+    body.classList.remove("open");
+    chev.classList.remove("open");
+  } else {
+    body.classList.add("open");
+    chev.classList.add("open");
+  }
+}
+
+function toggleItem(secId, idx) {
+  var key = secId + "_" + idx;
+  checked[key] = !checked[key];
+  save();
+  var ring = document.getElementById("ring_" + key);
+  var txt = document.getElementById("txt_" + key);
+  if (ring) {
+    if (checked[key]) ring.classList.add("on"); else ring.classList.remove("on");
+  }
+  if (txt) {
+    if (checked[key]) txt.classList.add("done"); else txt.classList.remove("done");
+  }
+  updateProgress();
+}
+
+function resetAll() {
+  if (!confirm("모든 체크를 초기화할까요?")) return;
+  checked = {};
+  save();
+  render();
+}
+
+function dismissBanner() {
+  var b = document.getElementById("install-banner");
+  if (b) b.classList.add("hidden");
+  try { localStorage.setItem("banner_dismissed", "1"); } catch(e) {}
+}
+
+function render() {
+  var html = "";
+  for (var s = 0; s < SECTIONS.length; s++) {
+    var sec = SECTIONS[s];
+    var itemsHtml = "";
+    for (var i = 0; i < sec.items.length; i++) {
+      var item = sec.items[i];
+      var key = sec.id + "_" + i;
+      var ck = checked[key] ? true : false;
+      itemsHtml +=
+        '<div class="item" onclick="toggleItem(\'' + sec.id + '\',' + i + ')">' +
+        '<div class="cb-wrap"><div class="cb-ring' + (ck ? " on" : "") + '" id="ring_' + key + '">' +
+        '<span class="cb-check">✓</span></div></div>' +
+        '<div class="item-body">' +
+        '<div class="item-text' + (ck ? " done" : "") + '" id="txt_' + key + '">' + item.t + '</div>' +
+        (item.n ? '<div class="item-note">💡 ' + item.n + '</div>' : '') +
+        '</div></div>';
+    }
+    html +=
+      '<div class="section">' +
+      '<div class="sec-header" onclick="toggleSection(\'' + sec.id + '\')">' +
+      '<div class="sec-icon" style="background:' + sec.bg + '">' + sec.icon + '</div>' +
+      '<div class="sec-info"><div class="sec-title">' + sec.title + '</div>' +
+      '<div class="sec-sub">' + sec.sub + '</div></div>' +
+      '<span class="sec-badge" id="badge_' + sec.id + '">0/' + sec.items.length + '</span>' +
+      '<span class="chevron open" id="chev_' + sec.id + '">▼</span>' +
+      '</div>' +
+      '<div class="sec-body open" id="body_' + sec.id + '">' + itemsHtml + '</div>' +
+      '</div>';
+  }
+  document.getElementById("sections").innerHTML = html;
+  updateProgress();
+}
+
+// 홈화면에서 열면 배너 숨기기
+function checkBanner() {
+  var isStandalone = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  var dismissed = false;
+  try { dismissed = localStorage.getItem("banner_dismissed") === "1"; } catch(e) {}
+  if (isStandalone || dismissed) {
+    var b = document.getElementById("install-banner");
+    if (b) b.classList.add("hidden");
+  }
+}
+
+// Service Worker 등록
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  });
+}
+
+load();
+render();
+checkBanner();
+</script>
+</body>
+</html>
